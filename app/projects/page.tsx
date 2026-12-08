@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import Image from 'next/image'
+import sidenoteLogo from '../sidenote/logo.png'
 
 export const metadata = {
   title: 'Projects',
@@ -47,24 +49,7 @@ type Project = {
 }
 
 const SidenoteLogo = () => (
-  <svg viewBox="0 0 128 128" className="w-5 h-5 rounded" aria-hidden="true">
-    <rect width="128" height="128" rx="26" fill="#1F2430" />
-    <g transform="translate(16 16) scale(4)" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6">
-      <g stroke="#C9CED8">
-        <path d="M3 6h7" />
-        <path d="M3 10h5" />
-        <path d="M3 14h7" />
-        <path d="M3 18h4" />
-      </g>
-      <g stroke="#7AA2F7">
-        <path d="M13 4h2v16h-2" />
-        <path d="M15 12h2" />
-        <path d="M19 9.5h2.5" />
-        <path d="M19 12h2.5" />
-        <path d="M19 14.5h1.5" />
-      </g>
-    </g>
-  </svg>
+  <Image src={sidenoteLogo} alt="" width={20} height={20} className="w-5 h-5" />
 )
 
 const projects: Project[] = [

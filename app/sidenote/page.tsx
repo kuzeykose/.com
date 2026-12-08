@@ -1,14 +1,16 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import { GithubLogo } from '@phosphor-icons/react/dist/ssr'
+import logo from './logo.png'
 
 const description =
   'A VS Code and Cursor extension that draws a bracket beside each code block with a one-line description in the right margin.'
 
 export const metadata: Metadata = {
-  title: 'Sidenote',
+  title: 'Sidenote – AI Code Descriptions',
   description,
   openGraph: {
-    title: 'Sidenote',
+    title: 'Sidenote – AI Code Descriptions',
     description,
     url: '/sidenote',
   },
@@ -17,35 +19,6 @@ export const metadata: Metadata = {
 const MARKETPLACE_URL = 'https://marketplace.visualstudio.com/items?itemName=kuzeykose.sidenote'
 const OPEN_VSX_URL = 'https://open-vsx.org/extension/kuzeykose/sidenote'
 const GITHUB_URL = 'https://github.com/kuzeykose/sidenote'
-
-function SidenoteLogo({ className = 'w-6 h-6' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 128 128" className={className} aria-hidden="true">
-      <rect width="128" height="128" rx="26" fill="#1F2430" />
-      <g
-        transform="translate(16 16) scale(4)"
-        fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.6"
-      >
-        <g stroke="#C9CED8">
-          <path d="M3 6h7" />
-          <path d="M3 10h5" />
-          <path d="M3 14h7" />
-          <path d="M3 18h4" />
-        </g>
-        <g stroke="#7AA2F7">
-          <path d="M13 4h2v16h-2" />
-          <path d="M15 12h2" />
-          <path d="M19 9.5h2.5" />
-          <path d="M19 12h2.5" />
-          <path d="M19 14.5h1.5" />
-        </g>
-      </g>
-    </svg>
-  )
-}
 
 /** One code block with its bracket and margin note, drawn the way the extension does. */
 function Preview() {
@@ -71,7 +44,7 @@ function Preview() {
               <span
                 aria-hidden="true"
                 className={[
-                  'border-r-2 border-[#7AA2F7]',
+                  'border-r-2 border-[#5378FF]',
                   index === 0 ? 'mt-3 border-t-2 rounded-tr-sm' : '',
                   index === code.length - 1 ? 'mb-3 border-b-2 rounded-br-sm' : '',
                 ].join(' ')}
@@ -120,8 +93,8 @@ export default function Page() {
   return (
     <section>
       <div className="mb-2 flex flex-row items-center gap-3">
-        <SidenoteLogo className="w-8 h-8 rounded-md" />
-        <h1 className="font-semibold text-2xl tracking-tighter">Sidenote</h1>
+        <Image src={logo} alt="" width={32} height={32} className="w-8 h-8" />
+        <h1 className="font-semibold text-2xl tracking-tighter">Sidenote – AI Code Descriptions</h1>
       </div>
       <p className="text-neutral-600 dark:text-neutral-400 mb-8">
         Margin notes for your code, in VS Code and Cursor.
@@ -164,7 +137,7 @@ export default function Page() {
       <h2 className="font-semibold text-lg tracking-tight mb-2">Get started</h2>
       <ol className="mb-8 list-decimal space-y-2 pl-5 text-neutral-700 dark:text-neutral-300">
         <li>
-          Install <strong>Sidenote</strong> from the Extensions view. VS Code installs from the
+          Install <strong>Sidenote – AI Code Descriptions</strong> from the Extensions view. VS Code installs from the
           Marketplace; Cursor installs from Open VSX.
         </li>
         <li>
