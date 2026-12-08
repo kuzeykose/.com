@@ -46,7 +46,36 @@ type Project = {
   icon?: ReactNode
 }
 
+const SidenoteLogo = () => (
+  <svg viewBox="0 0 128 128" className="w-5 h-5 rounded" aria-hidden="true">
+    <rect width="128" height="128" rx="26" fill="#1F2430" />
+    <g transform="translate(16 16) scale(4)" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6">
+      <g stroke="#C9CED8">
+        <path d="M3 6h7" />
+        <path d="M3 10h5" />
+        <path d="M3 14h7" />
+        <path d="M3 18h4" />
+      </g>
+      <g stroke="#7AA2F7">
+        <path d="M13 4h2v16h-2" />
+        <path d="M15 12h2" />
+        <path d="M19 9.5h2.5" />
+        <path d="M19 12h2.5" />
+        <path d="M19 14.5h1.5" />
+      </g>
+    </g>
+  </svg>
+)
+
 const projects: Project[] = [
+  {
+    name: 'Sidenote',
+    url: '/sidenote',
+    domain: 'kuzeykose.com/sidenote',
+    description:
+      'A VS Code and Cursor extension that draws a bracket beside each code block with a one-line description in the right margin — bring your own model, no backend.',
+    icon: <SidenoteLogo />,
+  },
   {
     name: 'Sundown: Daily Check-in',
     url: 'https://sundownjournal.com',
@@ -83,8 +112,9 @@ export default function Page() {
             key={project.url}
             className="flex flex-col space-y-1 rounded-lg border border-neutral-200 dark:border-neutral-800 p-4 transition-all hover:border-orange-600 dark:hover:border-orange-600 focus-visible:outline-none focus-visible:border-orange-600 focus-visible:ring-2 focus-visible:ring-orange-600"
             href={project.url}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...(project.url.startsWith('http')
+              ? { target: '_blank', rel: 'noopener noreferrer' }
+              : {})}
           >
             <div className="flex flex-row items-center justify-between">
               <div className="flex flex-row items-center gap-2">
