@@ -5,7 +5,7 @@
         "build": "next build",
         "start": "next start",
         "lint": "eslint app/books app/components/nav.tsx",
-        "test": "node --experimental-strip-types --experimental-default-type=module --import ./app/books/lib/test-loader.mjs --test app/books/lib/map.test.ts app/books/lib/notion.test.ts"
+        "test": "node --experimental-strip-types --experimental-default-type=module --import ./app/books/lib/test-loader.mjs --test app/books/lib/map.test.ts app/books/lib/notion.test.ts app/books/lib/shelf.test.ts"
     },
     "dependencies": {
         "@notionhq/client": "^5.27.0",

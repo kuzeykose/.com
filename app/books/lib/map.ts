@@ -224,3 +224,36 @@ export function formatFinishedOn(isoDate: string) {
   })
   return `finished ${monthLabel} ${day}`
 }
+
+export function formatFinishedMonthYear(isoDate: string) {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  if (!year || !month) return `finished ${isoDate}`
+  const date = new Date(Date.UTC(year, month - 1, day || 1))
+  const monthLabel = date.toLocaleString('en-US', {
+    month: 'long',
+    timeZone: 'UTC',
+  })
+  return `finished ${monthLabel} ${year}`
+}
+
+export function progressSlash(
+  currentPage: number | null,
+  totalPages: number | null
+): string | null {
+  if (totalPages == null || totalPages <= 0) {
+    if (currentPage == null) return null
+    return `page ${currentPage}`
+  }
+  return `page ${currentPage ?? 0} / ${totalPages}`
+}
+
+export function sortLibrary(books: Book[]): Book[] {
+  const finished = books
+    .filter((book) => book.status === 'Finished')
+    .slice()
+    .sort((a, b) => {
+      const date = (b.finishedDate ?? '').localeCompare(a.finishedDate ?? '')
+      return date !== 0 ? date : a.title.localeCompare(b.title)
+    })
+  return [...sortReading(books), ...finished]
+}

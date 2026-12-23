@@ -2,8 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   coverSrc,
+  formatFinishedMonthYear,
   formatFinishedOn,
   groupFinishedByYear,
+  progressSlash,
   isNotionHostedUrl,
   pageLabel,
   pageToBook,
@@ -312,4 +314,9 @@ test('finished books group by year, newest first, and include every year', () =>
   assert.equal(formatFinishedOn('2026-10-09'), 'finished Oct 9')
   assert.equal(formatFinishedOn('2025-12-28'), 'finished Dec 28')
   assert.equal(formatFinishedOn('2026-08-30'), 'finished Aug 30')
+})
+
+test('shelf detail copy uses page X / Y and finished Month YYYY', () => {
+  assert.equal(progressSlash(212, 340), 'page 212 / 340')
+  assert.equal(formatFinishedMonthYear('2026-10-09'), 'finished October 2026')
 })
