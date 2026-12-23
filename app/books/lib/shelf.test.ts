@@ -6,7 +6,16 @@ import {
   sortLibrary,
   type Book,
 } from './map.ts'
-import { fitSpineType, packShelves, spineHeight, spineWidth, styleBooks } from './shelf.ts'
+import { FIXTURE_BOOKS } from './fixtures.ts'
+import {
+  PHOTO_SPINE_HEIGHT,
+  fitSpineType,
+  packShelves,
+  photoSpineSize,
+  spineHeight,
+  spineWidth,
+  styleBooks,
+} from './shelf.ts'
 
 function book(partial: Partial<Book> & Pick<Book, 'id' | 'title' | 'status'>): Book {
   return {
@@ -16,6 +25,8 @@ function book(partial: Partial<Book> & Pick<Book, 'id' | 'title' | 'status'>): B
     finishedDate: null,
     coverKind: null,
     coverUrl: null,
+    spineKind: null,
+    spineUrl: null,
     ...partial,
   }
 }
@@ -80,6 +91,10 @@ test('packShelves wraps to the next board and leans the last book when there is 
   assert.equal(wide.length, 1)
   assert.equal(wide[0][wide[0].length - 1].lean, true)
   assert.equal(wide[0].slice(0, -1).every((item) => item.lean === false), true)
+
+  const photos = packShelves(styleBooks(FIXTURE_BOOKS), 480)
+  assert.equal(photos.length, 1)
+  assert.equal(photos[0].every((item) => item.lean === false), true)
 })
 
 test('detail copy is page X / Y or finished Month YYYY', () => {
@@ -88,6 +103,30 @@ test('detail copy is page X / Y or finished Month YYYY', () => {
   assert.equal(progressSlash(null, null), null)
   assert.equal(formatFinishedMonthYear('2026-10-09'), 'finished October 2026')
   assert.equal(formatFinishedMonthYear('2025-12-28'), 'finished December 2025')
+})
+
+test('photographic spines keep native aspect and skip cloth width rules', () => {
+  const ddia = FIXTURE_BOOKS.find((item) => item.id === 'fixture-ddia')!
+  const sdi1 = FIXTURE_BOOKS.find((item) => item.id === 'fixture-sdi-1')!
+  const sdi2 = FIXTURE_BOOKS.find((item) => item.id === 'fixture-sdi-2')!
+  const photo = photoSpineSize(ddia)!
+  assert.ok(photo.width >= 14 && photo.width <= 36)
+  assert.ok(Math.abs(photo.height / photo.width - (ddia.spineAspect ?? 0)) < 0.08)
+  assert.ok(photo.height >= PHOTO_SPINE_HEIGHT - 20)
+  assert.ok(spineWidth(sdi2) > spineWidth(sdi1))
+  assert.equal(styleBooks([ddia])[0].spine, '/books/ddia-spine.webp')
+  assert.equal(styleBooks([ddia])[0].cover, '/books/ddia-cover.jpg')
+
+  const cloth = book({ id: 'cloth', title: 'Cloth', status: 'Reading', totalPages: 96 })
+  assert.equal(photoSpineSize(cloth), null)
+  assert.equal(styleBooks([cloth])[0].spine, null)
+})
+
+test('fixture shelf is DDIA currently reading, then the two finished SDI volumes', () => {
+  assert.deepEqual(
+    sortLibrary(FIXTURE_BOOKS).map((item) => item.id),
+    ['fixture-ddia', 'fixture-sdi-1', 'fixture-sdi-2']
+  )
 })
 
 test('library order is currently reading, then finished newest first', () => {

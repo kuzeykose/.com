@@ -152,7 +152,7 @@ export function pageBelongsToBooksDatabase(
   return false
 }
 
-export async function loadFreshCoverUrl(
+export async function loadFreshBook(
   pageId: string,
   client: NotionClientLike = createNotionClient() as unknown as NotionClientLike,
   databaseId = notionBooksDatabaseId()
@@ -167,3 +167,5 @@ export async function loadFreshCoverUrl(
   if (!pageBelongsToBooksDatabase(page, databaseId, dataSourceId)) return null
   return pageToBook(page)
 }
+
+export const loadFreshCoverUrl = loadFreshBook

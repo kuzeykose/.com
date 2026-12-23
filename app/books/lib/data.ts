@@ -12,7 +12,7 @@ const getCachedBooks = unstable_cache(
 
 export async function getBooks(): Promise<Book[]> {
   if (fixtureBooksEnabled()) return FIXTURE_BOOKS
-  if (!isBooksConfigured()) return []
+  if (!isBooksConfigured()) return FIXTURE_BOOKS
   try {
     return await getCachedBooks()
   } catch {

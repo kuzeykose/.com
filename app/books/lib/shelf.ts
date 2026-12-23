@@ -1,4 +1,4 @@
-import { coverSrc, type Book } from './map'
+import { coverSrc, spineSrc, type Book } from './map'
 
 export type Cloth = {
   id: string
@@ -29,6 +29,7 @@ export type StyledBook = {
   treatment: Treatment
   head: [string, string]
   cover: string | null
+  spine: string | null
   lean: boolean
 }
 
@@ -71,6 +72,10 @@ const HEIGHTS = {
   hardcover: 210,
 } as const
 
+/** Board height for photographic spines. Width follows the image aspect. */
+export const PHOTO_SPINE_HEIGHT = 292
+const DEFAULT_PHOTO_ASPECT = 16
+
 export function hashString(input: string) {
   let hash = 2166136261
   for (let i = 0; i < input.length; i++) {
@@ -84,7 +89,17 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value))
 }
 
+export function photoSpineSize(book: Book) {
+  if (!spineSrc(book)) return null
+  const aspect =
+    book.spineAspect && book.spineAspect > 4 ? book.spineAspect : DEFAULT_PHOTO_ASPECT
+  const width = clamp(Math.round(PHOTO_SPINE_HEIGHT / aspect), 14, 36)
+  return { width, height: Math.round(width * aspect) }
+}
+
 export function spineWidth(book: Book, hash = hashString(book.id)) {
+  const photo = photoSpineSize(book)
+  if (photo) return photo.width
   if (book.totalPages != null && book.totalPages > 0) {
     return Math.round(clamp(15 + book.totalPages * 0.048, 16, 40))
   }
@@ -92,6 +107,8 @@ export function spineWidth(book: Book, hash = hashString(book.id)) {
 }
 
 export function spineHeight(book: Book, hash = hashString(book.id)) {
+  const photo = photoSpineSize(book)
+  if (photo) return photo.height
   const pages = book.totalPages
   let base: number
   if (pages != null && pages > 0) {
@@ -135,6 +152,7 @@ export function styleBooks(books: Book[]): StyledBook[] {
       treatment,
       head: HEADBANDS[hash % HEADBANDS.length],
       cover: coverSrc(book),
+      spine: spineSrc(book),
       lean: false,
     }
   })
@@ -154,7 +172,7 @@ export function packShelves(items: StyledBook[], shelfWidth: number): StyledBook
     if (!row.length) return row
     const leftover = inner - occupied
     const last = row[row.length - 1]
-    const canLean = row.length > 2 && leftover > LEAN_ROOM
+    const canLean = row.length > 2 && leftover > LEAN_ROOM && !last.spine
     return row.map((item, index) =>
       index === row.length - 1 ? { ...last, lean: canLean } : { ...item, lean: false }
     )

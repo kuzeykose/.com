@@ -11,6 +11,7 @@ import {
   pageToBook,
   readingPercent,
   sortReading,
+  spineSrc,
   type Book,
   type NotionPageLike,
 } from './map.ts'
@@ -79,8 +80,11 @@ test('pageToBook maps Title, Author, Status, pages, Cover, Finished date', () =>
     coverKind: 'notion',
     coverUrl:
       'https://prod-files-secure.s3.us-west-2.amazonaws.com/cover.jpg?X-Amz-Expires=3600',
+    spineKind: null,
+    spineUrl: null,
   })
   assert.equal(coverSrc(book!), '/books/cover/abc-123')
+  assert.equal(spineSrc(book!), null)
 })
 
 test('pageToBook skips missing title, unknown status, and archived pages', () => {
@@ -179,6 +183,8 @@ test('reading list sorts by percentage descending, missing totals last', () => {
       finishedDate: null,
       coverKind: null,
       coverUrl: null,
+      spineKind: null,
+      spineUrl: null,
     },
     {
       id: 'b',
@@ -190,6 +196,8 @@ test('reading list sorts by percentage descending, missing totals last', () => {
       finishedDate: null,
       coverKind: null,
       coverUrl: null,
+      spineKind: null,
+      spineUrl: null,
     },
     {
       id: 'c',
@@ -201,6 +209,8 @@ test('reading list sorts by percentage descending, missing totals last', () => {
       finishedDate: null,
       coverKind: null,
       coverUrl: null,
+      spineKind: null,
+      spineUrl: null,
     },
     {
       id: 'd',
@@ -212,6 +222,8 @@ test('reading list sorts by percentage descending, missing totals last', () => {
       finishedDate: null,
       coverKind: null,
       coverUrl: null,
+      spineKind: null,
+      spineUrl: null,
     },
     {
       id: 'e',
@@ -223,6 +235,8 @@ test('reading list sorts by percentage descending, missing totals last', () => {
       finishedDate: '2026-01-01',
       coverKind: null,
       coverUrl: null,
+      spineKind: null,
+      spineUrl: null,
     },
   ]
 
@@ -244,6 +258,8 @@ test('finished books group by year, newest first, and include every year', () =>
       finishedDate: '2025-09-09',
       coverKind: null,
       coverUrl: null,
+      spineKind: null,
+      spineUrl: null,
     },
     {
       id: '2',
@@ -255,6 +271,8 @@ test('finished books group by year, newest first, and include every year', () =>
       finishedDate: '2026-10-09',
       coverKind: null,
       coverUrl: null,
+      spineKind: null,
+      spineUrl: null,
     },
     {
       id: '3',
@@ -266,6 +284,8 @@ test('finished books group by year, newest first, and include every year', () =>
       finishedDate: '2025-12-28',
       coverKind: null,
       coverUrl: null,
+      spineKind: null,
+      spineUrl: null,
     },
     {
       id: '4',
@@ -277,6 +297,8 @@ test('finished books group by year, newest first, and include every year', () =>
       finishedDate: '2026-09-22',
       coverKind: null,
       coverUrl: null,
+      spineKind: null,
+      spineUrl: null,
     },
     {
       id: '5',
@@ -288,6 +310,8 @@ test('finished books group by year, newest first, and include every year', () =>
       finishedDate: null,
       coverKind: null,
       coverUrl: null,
+      spineKind: null,
+      spineUrl: null,
     },
     {
       id: '6',
@@ -299,6 +323,8 @@ test('finished books group by year, newest first, and include every year', () =>
       finishedDate: null,
       coverKind: null,
       coverUrl: null,
+      spineKind: null,
+      spineUrl: null,
     },
   ]
 
@@ -319,4 +345,52 @@ test('finished books group by year, newest first, and include every year', () =>
 test('shelf detail copy uses page X / Y and finished Month YYYY', () => {
   assert.equal(progressSlash(212, 340), 'page 212 / 340')
   assert.equal(formatFinishedMonthYear('2026-10-09'), 'finished October 2026')
+})
+
+test('pageToBook maps Spine files and URL properties like Cover', () => {
+  const file = pageToBook(
+    page(
+      {
+        Title: title('DDIA'),
+        Status: select('Reading'),
+        Spine: {
+          type: 'files',
+          files: [
+            {
+              type: 'file',
+              file: {
+                url: 'https://prod-files-secure.s3.us-west-2.amazonaws.com/spine.webp?X-Amz-Expires=3600',
+              },
+            },
+          ],
+        },
+      },
+      { id: 'spine-1' }
+    )
+  )
+  assert.equal(file?.spineKind, 'notion')
+  assert.equal(spineSrc(file!), '/books/spine/spine-1')
+
+  const url = pageToBook(
+    page({
+      Title: title('DDIA'),
+      Status: select('Reading'),
+      Spine: { type: 'url', url: 'https://spines.example/ddia.webp' },
+    })
+  )
+  assert.equal(url?.spineKind, 'external')
+  assert.equal(spineSrc(url!), 'https://spines.example/ddia.webp')
+
+  const hosted = pageToBook(
+    page(
+      {
+        Title: title('Hosted spine'),
+        Status: select('Finished'),
+        Spine: { type: 'url', url: 'https://www.notion.so/image/spine.png' },
+      },
+      { id: 'page-spine' }
+    )
+  )
+  assert.equal(hosted?.spineKind, 'notion')
+  assert.equal(spineSrc(hosted!), '/books/spine/page-spine')
 })

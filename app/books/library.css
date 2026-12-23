@@ -210,11 +210,76 @@
     0 3px 3px rgba(0, 0, 0, 0.28);
 }
 
+.spine.is-photo {
+  background-color: #1a1a1a;
+  background-image: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.22),
+    1px 0 0 rgba(0, 0, 0, 0.28),
+    0 4px 4px rgba(0, 0, 0, 0.38);
+}
+
+.spine-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  pointer-events: none;
+}
+
+.spine-round {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.42) 0,
+      rgba(0, 0, 0, 0.18) 10%,
+      rgba(0, 0, 0, 0.04) 28%,
+      rgba(255, 255, 255, 0.1) 42%,
+      rgba(255, 255, 255, 0.04) 50%,
+      rgba(0, 0, 0, 0.06) 64%,
+      rgba(0, 0, 0, 0.22) 86%,
+      rgba(0, 0, 0, 0.46) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.08) 0,
+      transparent 12px,
+      transparent calc(100% - 14px),
+      rgba(0, 0, 0, 0.28) 100%
+    );
+}
+
+.book.is-photo::after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 4%;
+  bottom: 0;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(40, 24, 10, 0.5), transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
 .book:hover .spine {
   box-shadow:
     inset 0 0 0 1px rgba(0, 0, 0, 0.18),
     1px 0 0 rgba(0, 0, 0, 0.22),
     0 10px 10px rgba(0, 0, 0, 0.3);
+}
+
+.book:hover .spine.is-photo,
+.book.is-on .spine.is-photo {
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.2),
+    1px 0 0 rgba(0, 0, 0, 0.28),
+    0 14px 16px rgba(0, 0, 0, 0.4);
 }
 
 .book.is-on .spine {

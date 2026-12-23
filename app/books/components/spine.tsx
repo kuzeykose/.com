@@ -55,6 +55,7 @@ export function Spine({
   onSelect: () => void
 }) {
   const { book, cloth, treatment, width, height } = item
+  const photo = Boolean(item.spine)
   const showAuthor =
     Boolean(book.author) &&
     width >= 22 &&
@@ -68,7 +69,9 @@ export function Spine({
   return (
     <button
       type="button"
-      className={`book${item.lean ? ' is-lean' : ''}${selected ? ' is-on' : ''}`}
+      className={`book${item.lean ? ' is-lean' : ''}${selected ? ' is-on' : ''}${
+        photo ? ' is-photo' : ''
+      }`}
       aria-pressed={selected}
       aria-label={label}
       onClick={onSelect}
@@ -86,56 +89,67 @@ export function Spine({
           '--title-size': `${type.size}px`,
           '--title-track': `${type.track}em`,
           width,
-          height: height + 3,
+          height: photo ? height : height + 3,
         } as CSSProperties
       }
     >
       {book.status === 'Reading' ? <span className="bookmark" aria-hidden="true" /> : null}
-      <span className="pages-top" aria-hidden="true" />
+      {photo ? null : <span className="pages-top" aria-hidden="true" />}
       <span className="book-3d">
-        <span className="spine">
-          <svg className="spine-grain" aria-hidden="true" preserveAspectRatio="none">
-            <rect width="100%" height="100%" />
-          </svg>
-          <span className="headband" aria-hidden="true" />
-          {treatment.layout === 'rules' ? <span className="spine-rules" aria-hidden="true" /> : null}
-          {treatment.layout === 'banded' ? <span className="spine-band" aria-hidden="true" /> : null}
-          <span
-            className={`lettering${
-              treatment.layout === 'author-foot' || treatment.layout === 'mono'
-                ? ' is-foot'
-                : ' is-center'
-            }`}
-          >
-            {showAuthor && treatment.layout === 'author-head' ? (
+        <span className={`spine${photo ? ' is-photo' : ''}`}>
+          {photo ? (
+            <>
+              {/* Local fixture or Notion-proxied photographic spine. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="spine-photo" src={item.spine!} alt="" />
+              <span className="spine-round" aria-hidden="true" />
+            </>
+          ) : (
+            <>
+              <svg className="spine-grain" aria-hidden="true" preserveAspectRatio="none">
+                <rect width="100%" height="100%" />
+              </svg>
+              <span className="headband" aria-hidden="true" />
+              {treatment.layout === 'rules' ? <span className="spine-rules" aria-hidden="true" /> : null}
+              {treatment.layout === 'banded' ? <span className="spine-band" aria-hidden="true" /> : null}
               <span
-                className="spine-author"
-                style={{ fontFamily: faceStack(treatment.authorFace) }}
+                className={`lettering${
+                  treatment.layout === 'author-foot' || treatment.layout === 'mono'
+                    ? ' is-foot'
+                    : ' is-center'
+                }`}
               >
-                {book.author}
+                {showAuthor && treatment.layout === 'author-head' ? (
+                  <span
+                    className="spine-author"
+                    style={{ fontFamily: faceStack(treatment.authorFace) }}
+                  >
+                    {book.author}
+                  </span>
+                ) : null}
+                <span
+                  className="spine-title"
+                  style={{
+                    fontFamily: faceStack(treatment.titleFace),
+                    textTransform: treatment.titleTransform,
+                  }}
+                >
+                  {book.title}
+                </span>
+                {showAuthor && treatment.layout !== 'author-head' ? (
+                  <span
+                    className="spine-author"
+                    style={{ fontFamily: faceStack(treatment.authorFace) }}
+                  >
+                    {book.author}
+                  </span>
+                ) : null}
               </span>
-            ) : null}
-            <span
-              className="spine-title"
-              style={{
-                fontFamily: faceStack(treatment.titleFace),
-                textTransform: treatment.titleTransform,
-              }}
-            >
-              {book.title}
-            </span>
-            {showAuthor && treatment.layout !== 'author-head' ? (
-              <span
-                className="spine-author"
-                style={{ fontFamily: faceStack(treatment.authorFace) }}
-              >
-                {book.author}
+              <span className="foot-mark" aria-hidden="true">
+                <FootMark kind={treatment.mark} letter={letter} />
               </span>
-            ) : null}
-          </span>
-          <span className="foot-mark" aria-hidden="true">
-            <FootMark kind={treatment.mark} letter={letter} />
-          </span>
+            </>
+          )}
         </span>
         <span className="cover-face" aria-hidden="true">
           {item.cover ? (

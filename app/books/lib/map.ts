@@ -1,6 +1,7 @@
 export type BookStatus = 'Reading' | 'Finished'
 
 export type CoverKind = 'notion' | 'external' | null
+export type SpineKind = CoverKind
 
 export type Book = {
   id: string
@@ -12,6 +13,10 @@ export type Book = {
   finishedDate: string | null
   coverKind: CoverKind
   coverUrl: string | null
+  spineKind: SpineKind
+  spineUrl: string | null
+  /** Native spine image height ÷ width. Used to size photographic spines. */
+  spineAspect?: number | null
 }
 
 export type NotionPageLike = {
@@ -29,6 +34,7 @@ export const BOOK_PROPS = {
   currentPage: 'Current page',
   totalPages: 'Total pages',
   cover: 'Cover',
+  spine: 'Spine',
   finishedDate: 'Finished date',
 } as const
 
@@ -87,7 +93,7 @@ export function isNotionHostedUrl(url: string) {
   }
 }
 
-function coverOf(value: unknown): { kind: CoverKind; url: string | null } {
+function imageOf(value: unknown): { kind: CoverKind; url: string | null } {
   const prop = asRecord(value)
   if (!prop) return { kind: null, url: null }
 
@@ -124,7 +130,8 @@ export function pageToBook(page: NotionPageLike): Book | null {
   const status = selectName(properties[BOOK_PROPS.status]) as BookStatus
   if (!title || !STATUSES.includes(status)) return null
 
-  const cover = coverOf(properties[BOOK_PROPS.cover])
+  const cover = imageOf(properties[BOOK_PROPS.cover])
+  const spine = imageOf(properties[BOOK_PROPS.spine])
   return {
     id: page.id,
     title,
@@ -135,6 +142,8 @@ export function pageToBook(page: NotionPageLike): Book | null {
     finishedDate: dateStart(properties[BOOK_PROPS.finishedDate]),
     coverKind: cover.kind,
     coverUrl: cover.url,
+    spineKind: spine.kind,
+    spineUrl: spine.url,
   }
 }
 
@@ -161,6 +170,12 @@ export function pageLabel(
 export function coverSrc(book: Book): string | null {
   if (book.coverKind === 'notion') return `/books/cover/${book.id}`
   if (book.coverKind === 'external' && book.coverUrl) return book.coverUrl
+  return null
+}
+
+export function spineSrc(book: Book): string | null {
+  if (book.spineKind === 'notion') return `/books/spine/${book.id}`
+  if (book.spineKind === 'external' && book.spineUrl) return book.spineUrl
   return null
 }
 
